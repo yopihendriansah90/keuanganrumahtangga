@@ -1,0 +1,929 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_dashboard" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "flow-income-subtle": "#DCFCE7",
+            "secondary": "#904d00",
+            "on-background": "#0F172A",
+            "inverse-surface": "#1E293B",
+            "on-secondary-fixed-variant": "#6e3900",
+            "partner-istri-bg": "#FFF1F2",
+            "surface-variant": "#E2E8F0",
+            "on-surface": "#0F172A",
+            "tertiary-container": "#9c573a",
+            "flow-income": "#16A34A",
+            "primary-fixed": "#CCFBF1",
+            "inverse-on-surface": "#F8FAFC",
+            "partner-bersama-border": "#99F6E4",
+            "surface-container-lowest": "#FFFFFF",
+            "secondary-fixed": "#FFEDD5",
+            "surface-container-highest": "#E2E8F0",
+            "outline": "#94A3B8",
+            "on-tertiary-container": "#ffe5db",
+            "background": "#F8FAFC",
+            "partner-suami-bg": "#EEF2FF",
+            "partner-suami-text": "#4338CA",
+            "flow-expense-subtle": "#FFE4E6",
+            "surface-container-low": "#F1F5F9",
+            "bot-groq-subtle": "#FFF7ED",
+            "partner-bersama-text": "#0F766E",
+            "on-primary": "#ffffff",
+            "tertiary-fixed": "#ffdbce",
+            "on-secondary-container": "#663500",
+            "flow-expense": "#E11D48",
+            "on-error-container": "#93000a",
+            "partner-suami-border": "#C7D2FE",
+            "inverse-primary": "#5EEAD4",
+            "on-secondary": "#ffffff",
+            "flow-transfer": "#0284C7",
+            "on-tertiary-fixed-variant": "#72361b",
+            "partner-bersama-bg": "#F0FDFA",
+            "on-primary-fixed": "#042F2E",
+            "secondary-fixed-dim": "#fed7aa",
+            "surface-tint": "#0F766E",
+            "tertiary": "#7f4025",
+            "flow-transfer-subtle": "#E0F2FE",
+            "partner-istri-text": "#BE123C",
+            "surface-dim": "#CBD5E1",
+            "surface-bright": "#FFFFFF",
+            "outline-variant": "#E2E8F0",
+            "on-surface-variant": "#475569",
+            "primary-fixed-dim": "#99F6E4",
+            "error-container": "#FEE2E2",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#0F766E",
+            "primary": "#0D9488",
+            "secondary-container": "#EA580C",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#370e00",
+            "surface-container-high": "#E2E8F0",
+            "surface-container": "#F8FAFC",
+            "on-primary-container": "#F0FDFA",
+            "bot-groq-accent": "#EA580C",
+            "on-primary-fixed-variant": "#115E59",
+            "surface": "#F8FAFC",
+            "tertiary-fixed-dim": "#ffb598",
+            "error": "#DC2626",
+            "partner-istri-border": "#FECDD3",
+            "on-secondary-fixed": "#2f1500"
+          },
+          fontFamily: {
+            "headline-xl": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "currency-display": ["Plus Jakarta Sans", "sans-serif"],
+            "currency-table": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "label-lg": ["Inter", "sans-serif"],
+            "label-md": ["Inter", "sans-serif"],
+            "label-sm": ["Inter", "sans-serif"]
+          },
+          boxShadow: {
+            "card-subtle": "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03)",
+            "card-glow": "0 10px 30px -5px rgba(13, 148, 136, 0.12)",
+            "orange-glow": "0 8px 24px -4px rgba(234, 88, 12, 0.18)"
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] font-body-md text-on-surface antialiased selection:bg-teal-100 selection:text-teal-900">
+<!-- SIDEBAR NAVIGATION -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-white border-r border-slate-200/80 z-50 flex flex-col justify-between py-6 px-4">
+<div class="flex flex-col gap-6">
+<!-- Brand Logo Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-teal-700/20 ring-1 ring-teal-600/30">
+<span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-[18px] font-bold text-slate-900 tracking-tight leading-none flex items-center gap-1.5">
+            Harmoni Kas
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-200">v2.4</span>
+</span>
+<span class="font-label-sm text-[12px] text-slate-500 mt-1">Keuangan Pasangan Terpadu</span>
+</div>
+</div>
+<!-- Household Workspace Card -->
+<div class="bg-gradient-to-br from-slate-50 to-slate-100/80 p-3.5 rounded-2xl border border-slate-200/70 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-teal-100/80 text-teal-800 flex items-center justify-center font-bold text-sm">
+            KP
+          </div>
+<div class="flex flex-col">
+<span class="font-label-md text-sm font-bold text-slate-900 leading-tight">Keluarga Pratama</span>
+<span class="font-body-sm text-xs text-slate-500 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Ruang Kas Bersama
+            </span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 font-label-sm text-[11px] font-bold tracking-wide">
+          Gratis
+        </span>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-1.5" data-active-classes="bg-teal-700 text-white font-semibold shadow-md shadow-teal-700/20">
+<a aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all bg-teal-700 text-white shadow-sm shadow-teal-800/15" data-path="dashboard" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all" data-path="buku-kas-bulanan" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">receipt_long</span>
+<span>Buku Kas Bulanan</span>
+</a>
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all" data-path="dompet-dan-rekening" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">account_balance_wallet</span>
+<span>Dompet &amp; Rekening</span>
+</a>
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all" data-path="tabungan-impian" href="#">
+<span class="material-symbols-outlined text-[20px] text-amber-600">savings</span>
+<span class="flex-1">Tabungan Impian</span>
+<span class="w-2 h-2 rounded-full bg-amber-500"></span>
+</a>
+<a class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all group" data-path="integrasi-telegram-bot" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-slate-700">smart_toy</span>
+<span>Integrasi Telegram</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 font-label-sm text-[10px] font-bold tracking-wider">
+            AI Groq
+          </span>
+</a>
+<a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all" data-path="pengaturan-keluarga" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">settings</span>
+<span>Pengaturan Keluarga</span>
+</a>
+</nav>
+</div>
+<!-- User Profile & Partner Mini-Card -->
+<div class="bg-gradient-to-r from-teal-50/70 via-slate-50 to-pink-50/50 p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2.5">
+<!-- Dual Partner Overlapping Avatars -->
+<div class="flex -space-x-2 overflow-hidden items-center">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs ring-2 ring-white shadow-sm" title="Arif (Suami)">
+            A
+          </span>
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rose-500 text-white font-bold text-xs ring-2 ring-white shadow-sm" title="Nisa (Istri)">
+            N
+          </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-xs font-bold text-slate-900 leading-tight">Arif &amp; Nisa</span>
+<span class="font-label-sm text-[11px] text-teal-700 font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+            Kemitraan Terverifikasi
+          </span>
+</div>
+</div>
+<button class="text-slate-400 hover:text-slate-700 p-1" title="Pengaturan Akun">
+<span class="material-symbols-outlined text-[18px]">unfold_more</span>
+</button>
+</div>
+</aside>
+<!-- MAIN VIEWPORT CONTENT -->
+<div class="pl-72">
+<!-- TOP NAVIGATION BAR -->
+<header class="fixed top-0 left-72 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 z-40 px-8 flex items-center justify-between shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+<div class="flex items-center gap-3">
+<!-- Telegram Bot Live Pill -->
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-xs">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+</span>
+<span>@HarmoniKasBot Terhubung</span>
+<span class="text-emerald-500 text-[11px] font-normal">• 0.4s response</span>
+</div>
+<span class="text-slate-300 text-xs">|</span>
+<span class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-slate-400">calendar_month</span>
+          Februari 2025 • Asia/Jakarta (WIB)
+        </span>
+</div>
+<!-- Header Right Controls -->
+<div class="flex items-center gap-4">
+<!-- Catat Transaksi Quick CTA -->
+<button class="flex items-center gap-2 h-9 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs shadow-sm shadow-teal-800/20 transition-all hover:scale-[1.01]" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Catat Transaksi</span>
+</button>
+<div class="h-6 w-px bg-slate-200"></div>
+<div class="flex items-center gap-1">
+<button aria-label="Notifikasi Aktivitas" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors relative" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+</button>
+<button aria-label="Bantuan Cepat" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">help_outline</span>
+</button>
+</div>
+<div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+<div class="flex -space-x-1.5">
+<span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white">A</span>
+<span class="w-7 h-7 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white">N</span>
+</div>
+<div class="hidden xl:flex flex-col">
+<span class="font-label-md text-xs font-bold text-slate-800 leading-tight">Arif &amp; Nisa</span>
+<span class="font-label-sm text-[10px] text-slate-500">Pasangan Aktif</span>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN BODY -->
+<main class="relative pt-16 bg-[#F8FAFC] min-h-screen">
+<div class="flex flex-col w-full px-8 py-8 space-y-8">
+<!-- SECTION 1: GREETING & HERO QUICK ACTION BAR -->
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 p-6 rounded-2xl text-white shadow-lg shadow-teal-950/10 relative overflow-hidden">
+<!-- Ambient Glow Texture -->
+<div class="absolute -right-16 -top-24 w-80 h-80 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute right-72 -bottom-24 w-60 h-60 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-col gap-1.5 relative z-10">
+<div class="flex flex-wrap items-center gap-2.5">
+<h1 class="font-headline-lg text-2xl lg:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+                Selamat datang kembali, Arif &amp; Nisa
+                <span class="text-2xl">👋</span>
+</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-teal-100 text-xs font-semibold backdrop-blur-md border border-white/15">
+                Ruang Bersama
+              </span>
+</div>
+<p class="font-body-md text-sm text-teal-100/80 flex items-center gap-2">
+<span class="material-symbols-outlined text-[17px] text-teal-300">insights</span>
+<span>Kondisi kas keluarga bulan <strong>Februari 2025</strong> dalam status prima &amp; terkendali.</span>
+</p>
+</div>
+<!-- Quick Action Toolbar -->
+<div class="flex flex-wrap items-center gap-2.5 relative z-10">
+<button class="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-teal-950 font-bold text-xs tracking-wide shadow-md transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>+ Catat Kas</span>
+</button>
+<button class="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs backdrop-blur-md border border-white/20 transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-teal-200">sync_alt</span>
+<span>Transfer Antar Dompet</span>
+</button>
+<button class="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-md transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px]">document_scanner</span>
+<span>Scan Nota AI</span>
+</button>
+</div>
+</section>
+<!-- SECTION 2: FINANCIAL METRIC CARDS (HERO METRIC GRID) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+<!-- Hero Card: Total Kas Keluarga -->
+<div class="bg-gradient-to-br from-white to-teal-50/40 p-5 rounded-2xl border border-teal-200/60 shadow-sm relative overflow-hidden group hover:border-teal-300 transition-all">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-xs font-semibold text-slate-600 uppercase tracking-wider">Total Kas Keluarga</span>
+<div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+</div>
+<div>
+<div class="font-currency-display text-2xl lg:text-[28px] font-extrabold text-slate-900 tracking-tight tabular-nums">
+                Rp 24.850.000
+              </div>
+<div class="mt-2.5 flex items-center gap-1.5 font-label-sm text-xs text-emerald-700 bg-emerald-50 w-fit px-2 py-0.5 rounded-full border border-emerald-200">
+<span class="material-symbols-outlined text-[15px]">trending_up</span>
+<span><strong>+8.4%</strong> vs Januari</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+<span>Semua dompet &amp; rekening</span>
+<span class="font-semibold text-teal-700">6 Akun Aktif</span>
+</div>
+</div>
+<!-- Card: Pemasukan Bulan Ini -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden hover:border-emerald-300 transition-all">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-xs font-semibold text-slate-600 uppercase tracking-wider">Pemasukan (Feb)</span>
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200/50">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</div>
+</div>
+<div>
+<div class="font-currency-display text-2xl lg:text-[28px] font-extrabold text-emerald-600 tracking-tight tabular-nums">
+                Rp 16.500.000
+              </div>
+<div class="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600">
+<span class="material-symbols-outlined text-[16px] text-emerald-600">verified</span>
+<span>Payroll Suami + Gaji Istri</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+<span>2 Sumber Masuk</span>
+<span class="text-emerald-700 font-semibold">100% Tercatat</span>
+</div>
+</div>
+<!-- Card: Pengeluaran Bulan Ini -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden hover:border-rose-300 transition-all">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-xs font-semibold text-slate-600 uppercase tracking-wider">Pengeluaran (Feb)</span>
+<div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200/50">
+<span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+</div>
+</div>
+<div>
+<div class="font-currency-display text-2xl lg:text-[28px] font-extrabold text-rose-600 tracking-tight tabular-nums">
+                Rp 7.230.000
+              </div>
+<!-- Progress Bar Batas Anggaran -->
+<div class="mt-2.5 flex flex-col gap-1">
+<div class="flex justify-between text-xs text-slate-500">
+<span>Anggaran terpakai</span>
+<span class="font-bold text-slate-700">43.8%</span>
+</div>
+<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-rose-500 rounded-full" style="width: 43.8%"></div>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+<span>Limit: Rp 16.500.000</span>
+<span class="text-emerald-600 font-semibold">Sisa Rp 9.270.000</span>
+</div>
+</div>
+<!-- Card: Tabungan Impian -->
+<div class="bg-gradient-to-br from-white to-amber-50/40 p-5 rounded-2xl border border-amber-200/60 shadow-sm relative overflow-hidden hover:border-amber-300 transition-all">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-xs font-semibold text-slate-600 uppercase tracking-wider">Tabungan Impian</span>
+<div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">savings</span>
+</div>
+</div>
+<div>
+<div class="font-currency-display text-2xl lg:text-[28px] font-extrabold text-amber-700 tracking-tight tabular-nums">
+                Rp 8.500.000
+              </div>
+<div class="mt-2.5 flex items-center gap-1.5 text-xs text-amber-800">
+<span class="material-symbols-outlined text-[15px] text-amber-600">flag</span>
+<span>Target Total: <strong>Rp 100.000.000</strong></span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+<span>Dana Darurat &amp; Dapur</span>
+<span class="font-semibold text-amber-700">Terkunci Aman</span>
+</div>
+</div>
+</section>
+<!-- SECTION 3 & 4: DUAL PANEL (DOMPET PASANGAN + AI VISION REVIEW & GOALS) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+  <!-- LEFT: DOMPET & REKENING PASANGAN (Cols 1-7) -->
+  <div class="xl:col-span-7 flex flex-col">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between h-full gap-5">
+      <!-- Header -->
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <h2 class="font-headline-sm text-base lg:text-lg font-bold text-slate-900">Dompet &amp; Rekening Pasangan</h2>
+                <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-semibold">3 Kepemilikan</span>
+              </div>
+              <span class="font-body-sm text-xs text-slate-500 mt-0.5">Pemisahan kepemilikan transparan &amp; hak debit terlindungi (AC-02)</span>
+            </div>
+          </div>
+          <a class="font-label-sm text-xs text-teal-700 hover:text-teal-800 font-semibold hover:underline flex items-center gap-1 shrink-0" href="#">
+            <span>Kelola</span>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          </a>
+        </div>
+
+        <!-- Policy Banner -->
+        <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-2.5 text-xs text-slate-600 leading-relaxed">
+          <span class="material-symbols-outlined text-teal-700 text-[18px] shrink-0">verified_user</span>
+          <span><strong class="text-slate-900">Hak Akses:</strong> Debet aktif untuk <span class="text-teal-700 font-semibold underline decoration-teal-300">Dompet Bersama</span> &amp; milik sendiri. Rekening pasangan berstatus <em>read-only</em>.</span>
+        </div>
+      </div>
+
+      <!-- Wallets 3-Pillar Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 my-auto">
+        <!-- Pillar 1: Bersama -->
+        <div class="p-3.5 rounded-xl bg-teal-50/50 border border-teal-200/70 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b border-teal-200/60">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                <span class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-teal-800">Bersama</span>
+              </div>
+              <span class="material-symbols-outlined text-teal-700 text-[16px]">group</span>
+            </div>
+            <div class="flex flex-col gap-2 mt-2.5">
+              <div class="p-2.5 rounded-lg bg-white border border-teal-100 shadow-xs hover:border-teal-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-blue-50 text-blue-700 font-bold text-[9px] flex items-center justify-center">BCA</span>
+                    BCA Bersama
+                  </span>
+                  <span class="text-[9px] font-semibold text-teal-700 bg-teal-50 px-1 py-0.5 rounded">Utama</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 12.350.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono">**** 9021</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white border border-teal-100 shadow-xs hover:border-teal-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-bold text-[9px] flex items-center justify-center">IDR</span>
+                    Kas Tunai
+                  </span>
+                  <span class="text-[9px] font-medium text-slate-400">Fisik</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 1.500.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Dompet Rumah</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-teal-200/60 flex justify-between items-center text-xs">
+            <span class="text-teal-800 font-medium text-[11px]">Subtotal</span>
+            <span class="font-bold text-teal-900 tabular-nums text-xs">Rp 13.850.000</span>
+          </div>
+        </div>
+
+        <!-- Pillar 2: Suami (Arif) -->
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/70 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b border-indigo-200/60">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                <span class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-indigo-900">Suami (Arif)</span>
+              </div>
+              <span class="material-symbols-outlined text-indigo-700 text-[16px]">person</span>
+            </div>
+            <div class="flex flex-col gap-2 mt-2.5">
+              <div class="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-xs hover:border-indigo-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-blue-50 text-blue-700 font-bold text-[9px] flex items-center justify-center">BCA</span>
+                    BCA Payroll
+                  </span>
+                  <span class="text-[9px] font-semibold text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">Gaji</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 6.200.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono">**** 4410</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-xs hover:border-indigo-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-bold text-[9px] flex items-center justify-center">GP</span>
+                    GoPay Arif
+                  </span>
+                  <span class="text-[9px] font-medium text-slate-400">E-Wallet</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 300.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Saldo Harian</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-indigo-200/60 flex justify-between items-center text-xs">
+            <span class="text-indigo-800 font-medium text-[11px]">Subtotal</span>
+            <span class="font-bold text-indigo-950 tabular-nums text-xs">Rp 6.500.000</span>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Istri (Nisa) -->
+        <div class="p-3.5 rounded-xl bg-rose-50/40 border border-rose-200/70 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between pb-2 border-b border-rose-200/60">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-rose-900">Istri (Nisa)</span>
+              </div>
+              <span class="material-symbols-outlined text-rose-600 text-[16px]">person_3</span>
+            </div>
+            <div class="flex flex-col gap-2 mt-2.5">
+              <div class="p-2.5 rounded-lg bg-white border border-rose-100 shadow-xs hover:border-rose-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-amber-50 text-amber-700 font-bold text-[9px] flex items-center justify-center">MDR</span>
+                    Mandiri Nisa
+                  </span>
+                  <span class="text-[9px] font-semibold text-rose-600 bg-rose-50 px-1 py-0.5 rounded">Bisnis</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 3.500.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono">**** 7729</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white border border-rose-100 shadow-xs hover:border-rose-300 transition-all">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-800 flex items-center gap-1.5 text-[11px]">
+                    <span class="w-5 h-5 rounded bg-orange-50 text-orange-600 font-bold text-[9px] flex items-center justify-center">SP</span>
+                    ShopeePay
+                  </span>
+                  <span class="text-[9px] font-medium text-slate-400">Belanja</span>
+                </div>
+                <div class="font-currency-table text-[13px] font-bold text-slate-900 mt-1.5 tabular-nums">Rp 1.000.000</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Saldo Harian</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-rose-200/60 flex justify-between items-center text-xs">
+            <span class="text-rose-800 font-medium text-[11px]">Subtotal</span>
+            <span class="font-bold text-rose-950 tabular-nums text-xs">Rp 4.500.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Footnote -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Semua 6 akun terhubung &amp; tersinkronisasi realtime
+        </span>
+        <span class="font-semibold text-slate-700">Total: Rp 24.850.000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: TABUNGAN IMPIAN WIDGET (Cols 8-12) -->
+  <div class="xl:col-span-5 flex flex-col">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between h-full gap-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">savings</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <h3 class="font-headline-sm text-base lg:text-lg font-bold text-slate-900">Tabungan Impian Keluarga</h3>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-label-sm text-[11px] font-bold">2 Pos Aktif</span>
+            </div>
+            <span class="font-body-sm text-xs text-slate-500 mt-0.5">Pos tabungan terkunci otomatis &amp; terencana</span>
+          </div>
+        </div>
+        <a class="font-label-sm text-xs text-amber-700 hover:text-amber-800 font-semibold hover:underline flex items-center gap-1 shrink-0" href="#">
+          <span>Rincian</span>
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        </a>
+      </div>
+
+      <!-- Goals List -->
+      <div class="flex flex-col gap-3.5 my-auto">
+        <!-- Primary Goal: Renovasi Dapur Impian -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-br from-amber-50/60 to-orange-50/40 border border-amber-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-amber-700 text-[18px]">cottage</span>
+              <span class="font-bold text-xs text-slate-900">Renovasi Dapur Impian</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/90 text-amber-800 border border-amber-200/70 font-label-sm text-[10px] font-bold">Target 2025</span>
+          </div>
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="font-currency-table text-sm font-bold text-slate-900 tabular-nums">Rp 8.500.000</span>
+            <span class="font-body-sm text-[11px] text-slate-500 tabular-nums">Target: Rp 30.000.000</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden p-0.5 border border-amber-200/60">
+            <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-700" style="width: 28.3%;"></div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-slate-600 mt-1.5">
+            <span>Terkumpul <strong>28.3%</strong></span>
+            <span>Kurang: <strong class="text-rose-600">Rp 21.500.000</strong></span>
+          </div>
+        </div>
+
+        <!-- Secondary Goal: Dana Darurat Keluarga -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-teal-700 text-[17px]">shield</span>
+              <span class="font-semibold text-xs text-slate-800">Dana Darurat 6 Bulan</span>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">65% Tercapai</span>
+          </div>
+          <div class="flex justify-between items-baseline text-xs mb-1">
+            <span class="font-bold text-slate-800 text-[12px] tabular-nums">Rp 32.500.000</span>
+            <span class="text-[11px] text-slate-500 tabular-nums">Target: Rp 50.000.000</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+            <div class="h-full bg-teal-600 rounded-full" style="width: 65%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setor CTA & Last Deposit Note -->
+      <div class="pt-2 border-t border-slate-100 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span class="flex items-center gap-1 text-slate-600">
+            <span class="material-symbols-outlined text-[14px] text-emerald-600">check_circle</span>
+            Setoran terakhir: Rp 1.500.000 (28 Jan)
+          </span>
+          <span class="text-amber-700 font-medium">Auto-Debit Aktif</span>
+        </div>
+        <button class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all transform hover:-translate-y-0.5" type="button">
+          <span class="material-symbols-outlined text-[18px]">add_circle</span>
+          <span>Setor Dana Tabungan Impian</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- SECTION 5: TRANSAKSI TERKINI BUKU KAS (MODERN FINANCIAL LEDGER) -->
+<section class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col gap-5">
+  <!-- Table Header Controls -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-100">
+    <div class="flex flex-col">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <h2 class="font-headline-md text-base lg:text-lg font-bold text-slate-900">Transaksi Terkini Buku Kas</h2>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+            Real-time
+          </span>
+        </div>
+      </div>
+      <span class="font-body-sm text-xs text-slate-500 mt-1 pl-11">Pencatatan mutasi kas multi-dompet dengan verifikasi pasangan &amp; audit trail transparan</span>
+    </div>
+    <!-- Search and Filter Bar -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="relative flex-1 sm:flex-none">
+        <input class="h-9 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition-all w-full sm:w-56 lg:w-64" placeholder="Cari transaksi / merchant..." type="text">
+        <span class="material-symbols-outlined text-slate-400 absolute left-2.5 top-2 text-[18px]">search</span>
+      </div>
+      <select class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer">
+        <option>Semua Dompet &amp; Rekening</option>
+        <option>BCA Bersama</option>
+        <option>BCA Payroll Arif</option>
+        <option>Mandiri Nisa</option>
+        <option>Kas Tunai Bersama</option>
+        <option>GoPay Arif</option>
+        <option>ShopeePay Nisa</option>
+      </select>
+      <button class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors shadow-xs" type="button">
+        <span class="material-symbols-outlined text-[17px] text-teal-700">download</span>
+        <span>Ekspor PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Responsive Table Container -->
+  <div class="overflow-x-auto w-full border border-slate-200/80 rounded-xl shadow-xs">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-600 font-label-sm text-[11px] uppercase tracking-wider">
+          <th class="py-3 px-4 font-bold">Tanggal / Waktu</th>
+          <th class="py-3 px-4 font-bold">Deskripsi &amp; Toko</th>
+          <th class="py-3 px-4 font-bold">Dompet / Rekening</th>
+          <th class="py-3 px-4 font-bold">Kategori</th>
+          <th class="py-3 px-4 font-bold text-center">Pencatat</th>
+          <th class="py-3 px-4 text-right font-bold">Mutasi Kas</th>
+          <th class="py-3 px-4 text-right font-bold">Saldo Berjalan</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-xs text-slate-800">
+        <!-- Row 1: Transfer Antar Rekening (AC-05) -->
+        <tr class="hover:bg-slate-50/80 transition-colors group">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-900">Hari ini, 13:40</span>
+              <span class="text-[11px] text-slate-400">Transfer Internal</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100 shadow-xs">
+                <span class="material-symbols-outlined text-[18px]">sync_alt</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-900 group-hover:text-teal-900 transition-colors">Transfer BCA Bersama ke Mandiri Nisa</span>
+                <span class="text-[11px] text-amber-700 flex items-center gap-1 mt-0.5">
+                  <span class="material-symbols-outlined text-[13px]">info</span>
+                  Biaya Admin: Rp 2.500 (Didebit terpisah)
+                </span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="flex flex-col">
+              <span class="font-semibold text-teal-800">BCA Bersama → Mandiri Nisa</span>
+              <span class="text-[11px] text-slate-400">Transfer Pasangan</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-800 border border-sky-100 font-medium text-[11px]">
+              Transfer Dana
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Arif
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <span class="font-bold text-sky-600 tabular-nums text-sm">
+              - Rp 1.500.000
+            </span>
+            <span class="block text-[11px] text-slate-400 tabular-nums">adm: Rp 2.500</span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums text-sm">
+            Rp 24.850.000
+          </td>
+        </tr>
+
+        <!-- Row 2: Pengeluaran Belanja Tunai (AC-02, AC-04) -->
+        <tr class="hover:bg-slate-50/80 transition-colors group">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-900">Hari ini, 08:15</span>
+              <span class="text-[11px] text-slate-400">Belanja Harian</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100 shadow-xs">
+                <span class="material-symbols-outlined text-[18px]">shopping_cart</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-900 group-hover:text-teal-900 transition-colors">Bahan Masak &amp; Sayur Segar</span>
+                <span class="text-[11px] text-slate-500">Pasar Modern BSD</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 font-semibold text-[11px]">
+              Kas Tunai Bersama
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200/60 font-medium text-[11px]">
+              Bahan Makanan
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              Nisa
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <span class="font-bold text-rose-600 tabular-nums text-sm">
+              - Rp 120.000
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums text-sm">
+            Rp 26.352.500
+          </td>
+        </tr>
+
+        <!-- Row 3: Koreksi Pembatalan Saldo (AC-06) -->
+        <tr class="hover:bg-slate-50/80 transition-colors bg-rose-50/20 group">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-900">Kemarin, 21:05</span>
+              <span class="text-[11px] text-rose-600 font-medium">Pembalikan Saldo</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 shadow-xs">
+                <span class="material-symbols-outlined text-[18px]">undo</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-500 line-through">Pembayaran Restoran Padang (Ganda)</span>
+                <span class="text-[11px] text-emerald-700 flex items-center gap-1 font-medium">
+                  <span class="material-symbols-outlined text-[13px]">check_circle</span>
+                  Koreksi otomatis disetujui (Saldo kembali pulih)
+                </span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+              GoPay Arif
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-medium text-[11px]">
+              Makanan &amp; Minum
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Arif
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <span class="font-bold text-emerald-600 tabular-nums text-sm">
+              + Rp 85.000
+            </span>
+            <span class="block text-[10px] font-bold text-orange-600 uppercase">Pembatalan</span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums text-sm">
+            Rp 26.472.500
+          </td>
+        </tr>
+
+        <!-- Row 4: Pemasukan Payroll (AC-04) -->
+        <tr class="hover:bg-slate-50/80 transition-colors group">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-900">1 Feb 2025</span>
+              <span class="text-[11px] text-slate-400">Payroll Bulanan</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 shadow-xs">
+                <span class="material-symbols-outlined text-[18px]">payments</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-900 group-hover:text-teal-900 transition-colors">Gaji Pokok Suami (PT Teknologi Bersama)</span>
+                <span class="text-[11px] text-slate-500">Kredit payroll otomatis terjadwal</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+              BCA Payroll Arif
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/50 font-semibold text-[11px]">
+              Gaji Utama
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Arif
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <span class="font-bold text-emerald-600 tabular-nums text-sm">
+              + Rp 15.000.000
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums text-sm">
+            Rp 26.387.500
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Table Footer -->
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-500">
+    <span>
+      Menampilkan <strong>4</strong> dari <strong>62</strong> transaksi bulan Februari 2025
+    </span>
+    <div class="flex items-center gap-4">
+      <span class="text-slate-400">Hal 1 dari 16</span>
+      <a class="font-label-md text-xs text-teal-700 hover:text-teal-800 hover:underline flex items-center gap-1 font-bold" href="#">
+        <span>Buka Buku Kas Bulanan Lengkap</span>
+        <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+<script>
+    // Search focus enhancement
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.querySelector('input[type="text"]');
+      if (searchInput) {
+        searchInput.addEventListener('focus', () => {
+          searchInput.classList.add('ring-2', 'ring-teal-600', 'border-transparent');
+        });
+        searchInput.addEventListener('blur', () => {
+          searchInput.classList.remove('ring-2', 'ring-teal-600', 'border-transparent');
+        });
+      }
+    });
+  </script>
+
+
+</body></html>
