@@ -1,16 +1,28 @@
 const dialogToOpen = document.querySelector('[data-reopen-dialog]')?.id
     ?? (location.hash === '#tambah-dompet' ? 'tambah-dompet' : null);
 
-for (const opener of document.querySelectorAll('[data-open-dialog]')) {
-    const dialog = document.getElementById(opener.dataset.openDialog);
-    const open = () => {
+const dialogOpeners = [...document.querySelectorAll('[data-open-dialog]')];
+for (const dialog of document.querySelectorAll('dialog[id]')) {
+    const triggers = dialogOpeners.filter((trigger) => trigger.dataset.openDialog === dialog.id);
+    if (!triggers.length) continue;
+
+    let opener = triggers[0];
+    const open = (trigger) => {
+        if (dialog.open) return;
+        opener = trigger;
         dialog.showModal();
         dialog.querySelector('[aria-invalid="true"]:not(:disabled)')?.focus();
     };
-    opener.addEventListener('click', open);
+    for (const trigger of triggers) {
+        trigger.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            open(trigger);
+        });
+    }
     dialog.addEventListener('close', () => opener.focus());
     dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
-    if (dialog.id === dialogToOpen) open();
+    if (dialog.id === dialogToOpen) open(opener);
 }
 
 const walletSearch = document.querySelector('[data-wallet-search]');
@@ -41,11 +53,13 @@ for (const form of document.querySelectorAll('[data-confirm]')) {
 const kind = document.querySelector('[data-entry-kind]');
 const categories = document.querySelector('[data-entry-category]');
 if (kind && categories) {
+    const emptyKind = kind.form.querySelector('[data-entry-empty-kind]');
     const filter = () => {
         for (const option of categories.options) {
             option.disabled = option.hidden = Boolean(option.dataset.kind && option.dataset.kind !== kind.value);
         }
         if (categories.selectedOptions[0]?.disabled) categories.value = '';
+        emptyKind.hidden = [...categories.options].some((option) => option.dataset.kind === kind.value);
     };
     kind.addEventListener('change', filter);
     filter();

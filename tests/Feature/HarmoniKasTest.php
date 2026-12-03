@@ -79,6 +79,41 @@ class HarmoniKasTest extends TestCase
         $this->actingAs($other)->get('/buku-kas?bulan=2026-02')->assertOk()->assertDontSee('Transfer keluarga');
     }
 
+    public function test_cash_entry_modal_returns_to_the_open_page_after_saving_or_validation(): void
+    {
+        $user = $this->account('arif');
+        $wallet = $this->wallet($user, 'Kas Keluarga', 'bersama', 50000);
+        $expense = $this->category($user, 'expense');
+        $income = $this->category($user, 'income');
+        $path = '/buku-kas?bulan='.now()->format('Y-m');
+        $action = '/catat?from=ledger&bulan='.now()->format('Y-m');
+
+        $this->actingAs($user)->get($path)->assertSee('id="catat-kas"', false)
+            ->assertSee('from=ledger&amp;bulan=', false);
+        $this->post($action, [
+            'kind' => 'expense', 'description' => 'Bubur', 'amount' => 60000,
+            'wallet_id' => $wallet, 'category_id' => $expense,
+        ])->assertRedirect($path)->assertSessionHasErrorsIn('catat-kas', 'amount');
+        $this->assertDatabaseHas('wallets', ['id' => $wallet, 'balance' => 50000]);
+        $this->assertDatabaseCount('entries', 1);
+        $this->withCookie(config('session.cookie'), session()->getId())
+            ->get($path)->assertSee('data-reopen-dialog', false)->assertSee('value="Bubur"', false);
+
+        $this->post($action, [
+            'kind' => 'expense', 'description' => 'Bubur', 'amount' => 10000,
+            'wallet_id' => $wallet, 'category_id' => $expense,
+        ])->assertRedirect($path)->assertSessionHas('status', 'Catatan kas tersimpan.');
+        $this->post('/catat?from=dashboard', [
+            'kind' => 'income', 'description' => 'Gaji', 'amount' => 20000,
+            'wallet_id' => $wallet, 'category_id' => $income,
+        ])->assertRedirect('/')->assertSessionHas('status', 'Catatan kas tersimpan.');
+        $this->assertDatabaseHas('wallets', ['id' => $wallet, 'balance' => 60000]);
+        $this->post('/catat?from=https%3A%2F%2Fexample.com', [
+            'kind' => 'income', 'description' => 'Bonus', 'amount' => 5000,
+            'wallet_id' => $wallet, 'category_id' => $income,
+        ])->assertRedirect('/buku-kas');
+    }
+
     public function test_wallet_management_edits_only_permitted_details(): void
     {
         $arif = $this->account('arif');

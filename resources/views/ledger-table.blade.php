@@ -3,11 +3,13 @@
 @else
     <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel transaksi">
         <table>
-            <thead><tr><th scope="col">Tanggal dan waktu</th><th scope="col">Keterangan</th><th scope="col">Dompet</th><th scope="col">Kategori</th><th scope="col">Pencatat</th><th scope="col" class="numeric">Mutasi kas</th><th scope="col" class="numeric">Saldo berjalan</th>@if($actions)<th scope="col">Aksi</th>@endif</tr></thead>
+            <thead><tr>@if($numbered ?? true)<th scope="col" class="numeric">No.</th>@endif<th scope="col">Tanggal dan waktu</th><th scope="col">Keterangan</th><th scope="col">Dompet</th><th scope="col">Kategori</th><th scope="col">Pencatat</th><th scope="col" class="numeric">Mutasi kas</th><th scope="col" class="numeric">Saldo berjalan</th>@if($actions)<th scope="col">Aksi</th>@endif</tr></thead>
             <tbody>
             @foreach($rows as $entry)
                 @php($kind = ['income'=>'Pemasukan','expense'=>'Pengeluaran','transfer'=>'Transfer','saving'=>'Tabungan','opening'=>'Saldo awal'][$entry->kind])
-                <tr><td><time datetime="{{ $entry->recorded_at }}">{{ \Illuminate\Support\Carbon::parse($entry->recorded_at)->format('d/m/Y H:i') }}</time></td>
+                <tr>
+                    @if($numbered ?? true)<td class="numeric">{{ $loop->iteration }}</td>@endif
+                    <td><time datetime="{{ $entry->recorded_at }}">{{ \Illuminate\Support\Carbon::parse($entry->recorded_at)->format('d/m/Y H:i') }}</time></td>
                     <td>
                         <strong @class(['cancelled'=>$entry->reversal_id])>{{ $entry->description }}</strong>
                         <small>{{ $entry->reverses_id ? 'Pembalikan' : ($entry->reversal_id ? 'Dibatalkan' : $kind) }}</small>

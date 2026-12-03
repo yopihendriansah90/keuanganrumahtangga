@@ -131,27 +131,53 @@ class FinanceController extends Controller
 
     public function transactionForm(Request $request)
     {
+        if ($request->query('jenis') !== 'transfer') {
+            return view('cash-entry-page');
+        }
+
         $user = $request->user();
         $wallets = $this->ledger->available($user)->orderBy('name')->get();
         $destinations = $this->ledger->ordinaryWallets($user)->orderBy('name')->get();
-        $categories = $this->ledger->scope($user, 'categories')->orderBy('name')->get();
-        $transfer = $request->query('jenis') === 'transfer';
 
-        return view('transaction', compact('wallets', 'destinations', 'categories', 'transfer'));
+        return view('transaction', compact('wallets', 'destinations'));
     }
 
     public function createEntry(Request $request)
     {
-        $data = $request->validate([
-            'kind' => 'required|in:income,expense',
-            'description' => 'required|string|max:200',
-            'amount' => self::AMOUNT,
-            'wallet_id' => 'required|integer|min:1',
-            'category_id' => 'required|integer|min:1',
-        ]);
-        $this->ledger->record($request->user(), $data);
+        $returnUrl = $this->cashEntryReturnUrl($request);
+        try {
+            $data = $request->validate([
+                'kind' => 'required|in:income,expense',
+                'description' => 'required|string|max:200',
+                'amount' => self::AMOUNT,
+                'wallet_id' => 'required|integer|min:1',
+                'category_id' => 'required|integer|min:1',
+            ]);
+            $this->ledger->record($request->user(), $data);
+        } catch (ValidationException $exception) {
+            if ($returnUrl !== null) {
+                $exception->errorBag('catat-kas')->redirectTo($returnUrl);
+            }
 
-        return redirect()->route('ledger')->with('status', 'Catatan kas tersimpan.');
+            throw $exception;
+        }
+
+        return redirect($returnUrl ?? route('ledger'))->with('status', 'Catatan kas tersimpan.');
+    }
+
+    private function cashEntryReturnUrl(Request $request): ?string
+    {
+        $page = $request->query('from');
+        $month = $request->query('bulan');
+        $source = filter_var($request->query('asal'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return match ($page) {
+            'dashboard', 'wallets', 'categories', 'goals', 'telegram', 'profile' => route($page),
+            'ledger' => route('ledger', is_string($month) && preg_match('/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/D', $month)
+                ? ['bulan' => $month] : []),
+            'transactions' => route('transactions', ['jenis' => 'transfer', 'asal' => $source ?: null]),
+            default => null,
+        };
     }
 
     public function transfer(Request $request)

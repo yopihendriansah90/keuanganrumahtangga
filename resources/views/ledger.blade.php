@@ -14,7 +14,7 @@
 </div>
 <p class="info-line"><x-icon name="transfer" :size="17" /> Pokok transfer internal tidak mengubah total kas keluarga. Biaya admin dibebankan sekali pada dompet asal.</p>
 <section class="panel">
-    <header class="panel-heading"><span class="icon-tile mint"><x-icon name="book" /></span><h2>Mutasi periode</h2><a class="text-link" href="{{ route('transactions') }}">Tambah mutasi</a></header>
+    <header class="panel-heading"><span class="icon-tile mint"><x-icon name="book" /></span><h2>Mutasi periode</h2><a class="text-link" href="{{ route('transactions') }}" data-open-dialog="catat-kas" aria-haspopup="dialog">Tambah mutasi</a></header>
     @include('ledger-table',['rows'=>$report['rows'],'actions'=>true])
 </section>
 <dialog id="report-preview" aria-labelledby="preview-title">

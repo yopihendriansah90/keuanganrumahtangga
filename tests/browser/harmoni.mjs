@@ -49,6 +49,11 @@ try {
     await click('form[action$="/kode"] button');
     await seen('/tautkan ');
 
+    await showDialog('catat-kas');
+    await seen('dompet yang bisa Anda gunakan');
+    await seen('kategori transaksi');
+    await click('#catat-kas [data-close-dialog]');
+
     await open('/tabungan');
     await click('a[href$="#tambah-dompet"]');
     await dialog('tambah-dompet');
@@ -119,20 +124,45 @@ try {
     await seen('Makan Harian');
     await capture('kategori-desktop');
 
-    await open('/catat');
-    assert.ok(await page.evaluate(() => !document.querySelector('[name="wallet_id"]').textContent.includes('BCA Nisa')));
-    const source = await page.evaluate(() => [...document.querySelectorAll('[name="wallet_id"] option')].find((x) => x.text.includes('Kas Bersama')).value);
-    const category = await page.evaluate(() => document.querySelector('[name="category_id"] option[data-kind="expense"]').value);
-    await choose('wallet_id', source);
-    await choose('category_id', category);
-    await fill('amount', '30000');
-    await fill('description', 'Bubur untuk keluarga');
-    await click('form[action$="/catat"] button');
+    await open('/buku-kas');
+    await click('.panel-heading [data-open-dialog="catat-kas"]');
+    await dialog('catat-kas');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction('!document.getElementById("catat-kas").open');
+    await page.waitForFunction('document.activeElement.matches(".panel-heading [data-open-dialog=catat-kas]")');
+    await click('.panel-heading [data-open-dialog="catat-kas"]');
+    await dialog('catat-kas');
+    assert.ok(await page.evaluate(() => !document.querySelector('#catat-kas [name="wallet_id"]').textContent.includes('BCA Nisa')));
+    await chooseDialog('kind', 'income');
+    await seen('Belum ada kategori untuk jenis ini.');
+    await chooseDialog('kind', 'expense');
+    const source = await page.evaluate(() => [...document.querySelectorAll('#catat-kas [name="wallet_id"] option')].find((x) => x.text.includes('Kas Bersama')).value);
+    const category = await page.evaluate(() => document.querySelector('#catat-kas [name="category_id"] option[data-kind="expense"]').value);
+    await chooseDialog('wallet_id', source);
+    await chooseDialog('category_id', category);
+    await fillDialog('amount', '300000');
+    await fillDialog('description', 'Bubur untuk keluarga');
+    await saveDialog();
+    await page.waitForFunction('document.querySelector("#catat-kas[open] [name=amount][aria-invalid=true]")');
+    assert.deepEqual(await page.evaluate(() => [
+        document.activeElement.name,
+        document.activeElement.value,
+        document.querySelector('#catat-kas [name="description"]').value,
+    ]), ['amount', '300000', 'Bubur untuk keluarga']);
+    await capture('catat-kas-validasi-desktop');
+    await fillDialog('amount', '30000');
+    await saveDialog();
     await seen('Catatan kas tersimpan.');
     await seen('Rp 170.000');
+    assert.ok(await page.evaluate(() => location.pathname === '/buku-kas' && !document.getElementById('catat-kas').open));
+    const rowNumbers = (table) => page.evaluate(
+        '[...document.querySelectorAll(' + JSON.stringify(table + ' tbody tr') + ')].map((row) => row.cells[0].textContent.trim())',
+    );
+    assert.deepEqual(await rowNumbers('section table'), ['1', '2']);
     await capture('buku-kas-desktop');
-    await click('[data-open-dialog]');
+    await click('[data-open-dialog="report-preview"]');
     await page.waitForFunction('document.querySelector("dialog").open');
+    assert.deepEqual(await rowNumbers('#report-preview table'), ['1', '2']);
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Tutup');
     await capture('pratinjau-pdf-desktop');
     const pdf = await page.evaluate(async () => {
@@ -188,7 +218,7 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Gulir halaman melebar: ' + path);
         await capture(name + '-ponsel');
     }
-    await find('[data-open-dialog]').tap();
+    await find('[data-open-dialog="report-preview"]').tap();
     await page.waitForFunction('document.querySelector("dialog").open');
     await capture('pratinjau-pdf-ponsel');
     await find('dialog button').tap();
@@ -199,6 +229,26 @@ try {
     await capture('kategori-modal-ponsel');
     await find('dialog[open] [data-close-dialog]').tap();
     await page.waitForFunction('!document.querySelector("dialog[open]")');
+    await showDialog('tambah-kategori');
+    await chooseDialog('kind', 'income');
+    await fillDialog('name', 'Pendapatan');
+    await saveDialog();
+    await seen('Kategori ditambahkan.');
+    await open('/');
+    await find('.top-action[data-open-dialog="catat-kas"]').tap();
+    await dialog('catat-kas');
+    await chooseDialog('kind', 'income');
+    const incomeCategory = await page.evaluate(() => document.querySelector('#catat-kas [data-kind="income"]').value);
+    assert.ok(await page.evaluate(() => document.querySelector('#catat-kas [data-kind="expense"]').disabled));
+    await chooseDialog('category_id', incomeCategory);
+    await chooseDialog('wallet_id', source);
+    await fillDialog('amount', '50000');
+    await fillDialog('description', 'Pendapatan keluarga');
+    await capture('catat-kas-ponsel');
+    await saveDialog();
+    await seen('Catatan kas tersimpan.');
+    await seen('Pendapatan keluarga');
+    assert.ok(await page.evaluate(() => location.pathname === '/' && !document.getElementById('catat-kas').open));
 
     await click('.sidebar-user button');
     await seen('Masuk ke Harmoni Kas');

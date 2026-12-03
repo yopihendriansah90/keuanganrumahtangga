@@ -2,7 +2,7 @@
 @section('content')
 <section class="hero">
     <div><p class="hero-period"><x-icon name="calendar" :size="16" /> {{ now()->translatedFormat('F Y') }}</p><h1>Selamat datang,<br>{{ auth()->user()->name }}.</h1><p>Pantau saldo, tabungan, dan transaksi rumah tangga Anda.</p></div>
-    <div class="actions"><a class="button hero-primary" href="{{ route('transactions') }}"><x-icon name="plus" :size="17" /> Catat Kas</a><a class="button hero-secondary" href="{{ route('transactions', ['jenis'=>'transfer']) }}"><x-icon name="transfer" :size="17" /> Transfer</a></div>
+    <div class="actions"><a class="button hero-primary" href="{{ route('transactions') }}" data-open-dialog="catat-kas" aria-haspopup="dialog"><x-icon name="plus" :size="17" /> Catat Kas</a><a class="button hero-secondary" href="{{ route('transactions', ['jenis'=>'transfer']) }}"><x-icon name="transfer" :size="17" /> Transfer</a></div>
 </section>
 <section class="metrics" aria-label="Ringkasan kas">
     <x-metric label="Total Kas Keluarga" :value="$wallets->sum('balance')" icon="wallet" note="Semua dompet keluarga" />
@@ -37,6 +37,6 @@
 </section>
 <section class="panel">
     <header class="panel-heading"><span class="icon-tile mint"><x-icon name="book" /></span><h2>Transaksi Terkini Buku Kas</h2><a class="text-link" href="{{ route('ledger') }}">Buka Buku Kas Bulanan <x-icon name="arrow" :size="15" /></a></header>
-    @include('ledger-table', ['rows' => $report['rows']->reverse()->take(5), 'actions' => false])
+    @include('ledger-table', ['rows' => $report['rows']->reverse()->take(5), 'actions' => false, 'numbered' => false])
 </section>
 @endsection

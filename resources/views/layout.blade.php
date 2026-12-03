@@ -32,7 +32,7 @@
         <header class="topbar">
             <a href="{{ route('telegram') }}" class="chip {{ $linked ? 'mint' : 'neutral' }}"><x-icon name="bot" :size="15" /> {{ $linked ? 'Telegram terhubung' : 'Hubungkan Telegram' }}</a>
             <span class="header-date"><x-icon name="calendar" :size="16" /> {{ now()->translatedFormat('F Y') }} · WIB</span>
-            <a class="button primary top-action" href="{{ route('transactions') }}"><x-icon name="plus" :size="17" /> Catat Transaksi</a>
+            <a class="button primary top-action" href="{{ route('transactions') }}" @unless(($standaloneCashEntry ?? false) || request()->routeIs('password.form')) data-open-dialog="catat-kas" aria-haspopup="dialog" @endunless><x-icon name="plus" :size="17" /> Catat Transaksi</a>
         </header>
     @endunless
 @endauth
@@ -45,5 +45,10 @@
     @endif
     @yield('content')
 </main>
+@auth
+    @unless(auth()->user()->must_change_password || ($standaloneCashEntry ?? false) || request()->routeIs('password.form'))
+        <x-cash-entry modal />
+    @endunless
+@endauth
 </body>
 </html>

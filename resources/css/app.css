@@ -146,6 +146,9 @@ dialog .form-grid .dialog-actions { margin-top: 0; }
 .field-error:empty { display: none; }
 .management-filters { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 170px); gap: 12px; margin: 14px 0; }
 .management-empty { margin-top: 12px; }
+.management-empty p + p { margin-top: 6px; }
+.cash-entry-transfer { font-size: 13px; }
+.dialog-body > .cash-entry-transfer { margin-top: 12px; }
 .management-row-actions { display: flex; align-items: center; gap: 10px; }
 .wallet-table th[scope="row"] { background: transparent; color: var(--ink); font-size: inherit; text-transform: none; letter-spacing: normal; overflow-wrap: anywhere; }
 .wallet-table tbody tr:last-child th { border-bottom: 0; }
