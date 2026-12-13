@@ -1,11 +1,12 @@
 {
     "schema_version": 2,
-    "commit": "742d4012305f9009aa235512951e3e942215cf18",
-    "indexed_at": "2026-12-13T07:47:07Z",
+    "commit": "c9cadb463a125b761bec40b374e8a21815ba97bf",
+    "indexed_at": "2026-12-13T07:48:04Z",
     "project": "C-Users-user-yopi-keuanganrumahtangga",
     "nodes": 772,
     "edges": 2106,
     "original_size": 5308416,
-    "compressed_size": 723538,
-    "compression_level": 3
+    "compressed_size": 726134,
+    "compression_level": 3,
+    "reconcile_basis": "git-clean-head"
 }
