@@ -29,6 +29,6 @@
         <x-management-input :bag="$bag" :dialog="$id" name="account_number" label="Nomor rekening atau akun" :value="$value('account_number', $wallet?->account_number)" :required="(bool) $wallet" />
     @endif
     @unless($wallet)
-        <x-management-input :bag="$bag" :dialog="$id" name="opening" label="Saldo awal (Rp)" :value="$value('opening', 0)" type="number" min="0" />
+        <x-rupiah-input :bag="$bag" :id="$id.'-opening'" name="opening" label="Saldo awal" :value="$value('opening', 0)" :minimum="0" />
     @endunless
 </x-management-dialog>

@@ -11,12 +11,17 @@
         <article class="panel">
             <x-goal-card :goal="$goal" />
             <p class="muted">{{ $goal->wallet_name }} · {{ ucfirst($goal->owner) }}</p>
-            @php($canWithdraw = $goal->owner === 'bersama' || $goal->owner === auth()->user()->role)
+            @php
+                $canWithdraw = $goal->owner === 'bersama' || $goal->owner === auth()->user()->role;
+                $moveId = 'mutasi-tabungan-'.$goal->id;
+                $moveBag = $errors->getBag($moveId);
+                $moveValue = fn ($field, $default = null) => $moveBag->any() ? old($field, $default) : $default;
+            @endphp
             @if($wallets->isNotEmpty() || ($canWithdraw && $destinations->isNotEmpty()))
                 <form class="form-grid" action="{{ route('goals.move',$goal->id) }}" method="post">@csrf
-                    <label>Mutasi<select name="direction" data-goal-direction>@if($wallets->isNotEmpty())<option value="deposit">Setor dana</option>@endif @if($canWithdraw)<option value="withdraw">Tarik dana</option>@endif</select></label>
-                    <label>Dompet operasional<select name="wallet_id" required><option value="">Pilih dompet</option>@foreach($destinations as $wallet)<x-wallet-option :wallet="$wallet" :data-withdraw-only="$wallet->owner !== 'bersama' && $wallet->owner !== auth()->user()->role ? 'true' : 'false'" />@endforeach</select></label>
-                    <label>Nominal (Rp)<input name="amount" type="number" min="1" inputmode="numeric" required></label>
+                    <label>Mutasi<select name="direction" data-goal-direction>@if($wallets->isNotEmpty())<option value="deposit" @selected($moveValue('direction') === 'deposit')>Setor dana</option>@endif @if($canWithdraw)<option value="withdraw" @selected($moveValue('direction') === 'withdraw')>Tarik dana</option>@endif</select></label>
+                    <label>Dompet operasional<select name="wallet_id" required><option value="">Pilih dompet</option>@foreach($destinations as $wallet)<x-wallet-option :wallet="$wallet" :selected="$moveValue('wallet_id') == $wallet->id" :data-withdraw-only="$wallet->owner !== 'bersama' && $wallet->owner !== auth()->user()->role ? 'true' : 'false'" />@endforeach</select></label>
+                    <x-rupiah-input :bag="$moveBag" :id="$moveId.'-amount'" name="amount" label="Nominal" :value="$moveValue('amount')" required />
                     <button class="button primary">Simpan mutasi</button>
                 </form>
             @endif
@@ -30,10 +35,14 @@
         @if($wallets->where('balance',0)->isEmpty())
             <p class="empty">Siapkan dompet pribadi Anda atau dompet bersama dengan saldo nol. <a class="text-link" href="{{ route('wallets') }}#tambah-dompet">Tambah dompet</a></p>
         @else
+            @php
+                $targetBag = $errors->getBag('buat-target');
+                $targetValue = fn ($field, $default = null) => $targetBag->any() ? old($field, $default) : $default;
+            @endphp
             <form method="post" action="{{ route('goals.create') }}" class="form-grid">@csrf
-                <label>Nama target<input name="name" maxlength="120" required></label>
-                <label>Nominal target (Rp)<input name="target" type="number" min="1" required></label>
-                <label>Dompet khusus<select name="wallet_id" required><option value="">Pilih dompet</option>@foreach($wallets->where('balance',0) as $wallet)<x-wallet-option :wallet="$wallet" />@endforeach</select></label>
+                <x-management-input :bag="$targetBag" dialog="buat-target" name="name" label="Nama target" :value="$targetValue('name')" maxlength="120" required />
+                <x-rupiah-input :bag="$targetBag" id="buat-target-target" name="target" label="Nominal target" :value="$targetValue('target')" required />
+                <label>Dompet khusus<select name="wallet_id" required><option value="">Pilih dompet</option>@foreach($wallets->where('balance',0) as $wallet)<x-wallet-option :wallet="$wallet" :selected="$targetValue('wallet_id') == $wallet->id" />@endforeach</select></label>
                 <button class="button primary">Simpan target</button>
             </form>
         @endif

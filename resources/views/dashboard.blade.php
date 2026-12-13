@@ -6,8 +6,8 @@
 </section>
 <section class="metrics" aria-label="Ringkasan kas">
     <x-metric label="Total Kas Keluarga" :value="$wallets->sum('balance')" icon="wallet" note="Semua dompet keluarga" />
-    <x-metric label="Pemasukan Bulan Ini" :value="$report['income']" icon="down" tone="green" />
-    <x-metric label="Pengeluaran Bulan Ini" :value="$report['expense']" icon="up" tone="rose" />
+        <x-metric label="Pemasukan Bulan Ini" :value="$report['income']" icon="income" tone="green" />
+        <x-metric label="Pengeluaran Bulan Ini" :value="$report['expense']" icon="expense" tone="rose" />
     <x-metric label="Tabungan Impian" :value="$goals->sum('balance')" icon="goal" tone="amber" />
 </section>
 <section class="dashboard-grid">

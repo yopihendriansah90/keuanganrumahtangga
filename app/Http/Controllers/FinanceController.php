@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Services\FinanceActions;
+use App\Services\FinancialReport;
 use App\Services\Ledger;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\Rupiah;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class FinanceController extends Controller
 {
-    private const AMOUNT = 'required|integer|min:1|max:999999999999999';
-
-    public function __construct(private Ledger $ledger) {}
+    public function __construct(private Ledger $ledger, private FinanceActions $actions, private FinancialReport $reports) {}
 
     public function dashboard(Request $request)
     {
@@ -32,6 +30,7 @@ class FinanceController extends Controller
         $wallets = $this->ledger->scope($request->user(), 'wallets')
             ->leftJoin('goals', 'wallets.id', '=', 'goals.wallet_id')
             ->select('wallets.*', 'goals.id as goal_id')->orderBy('wallets.name')->get();
+
         return view('wallets', compact('wallets'));
     }
 
@@ -45,77 +44,30 @@ class FinanceController extends Controller
     public function createWallet(Request $request)
     {
         return $this->saveManagementForm('tambah-dompet', 'wallets', 'Dompet ditambahkan.', function () use ($request) {
-            $data = $request->validate([
-                'name' => 'required|string|max:100',
-                'type' => 'required|in:tunai,ewallet,bank',
-                'owner' => 'required|in:suami,istri,bersama',
-                'institution' => 'required_if:type,ewallet,bank|nullable|string|max:100',
-                'account_number' => 'required_if:type,ewallet,bank|nullable|string|max:64',
-                'opening' => 'nullable|integer|min:0|max:999999999999999',
-            ]);
-            $this->ledger->createWallet($request->user(), $data);
+            $this->normalizeAmounts($request, ['opening']);
+            $this->actions->execute($request->user(), 'wallet_create', $request->all());
         });
     }
 
     public function updateWallet(Request $request, int $wallet)
     {
         return $this->saveManagementForm("edit-dompet-$wallet", 'wallets', 'Dompet diperbarui.', function () use ($request, $wallet) {
-            $user = $request->user();
-            $this->ledger->locked($user, function () use ($request, $user, $wallet) {
-                $query = $this->ledger->scope($user, 'wallets')->where('id', $wallet);
-                $current = $query->first() ?? abort(404);
-                abort_unless($this->ledger->canUse($user, $current), 403);
-
-                $rules = ['name' => 'required|string|max:100'];
-                if ($current->type !== 'tunai') {
-                    $rules['institution'] = 'required|string|max:100';
-                    $rules['account_number'] = 'required|string|max:64';
-                }
-                $data = $request->validate($rules);
-                if ($current->type !== 'tunai') {
-                    $this->ledger->ensureWalletIdentityAvailable($user, $current->type, $data['institution'], $data['account_number'], $wallet);
-                }
-
-                $query->update($data);
-            });
+            $this->actions->execute($request->user(), 'wallet_edit', array_replace($request->all(), ['entity_id' => $wallet]));
         });
     }
 
     public function createCategory(Request $request)
     {
         return $this->saveManagementForm('tambah-kategori', 'categories', 'Kategori ditambahkan.', function () use ($request) {
-            $user = $request->user();
-            $data = $request->validate(['name' => 'required|string|max:80', 'kind' => 'required|in:income,expense']);
-            $this->ledger->locked($user, function () use ($data, $user) {
-                $this->ensureCategoryNameAvailable($user, $data['kind'], $data['name']);
-                DB::table('categories')->insert($data + ['household_id' => $user->household_id]);
-            });
+            $this->actions->execute($request->user(), 'category_create', $request->all());
         });
     }
 
     public function updateCategory(Request $request, int $category)
     {
         return $this->saveManagementForm("edit-kategori-$category", 'categories', 'Kategori diperbarui.', function () use ($request, $category) {
-            $user = $request->user();
-            $this->ledger->locked($user, function () use ($request, $user, $category) {
-                $query = $this->ledger->scope($user, 'categories')->where('id', $category);
-                $current = $query->first() ?? abort(404);
-                $data = $request->validate(['name' => 'required|string|max:80']);
-                $this->ensureCategoryNameAvailable($user, $current->kind, $data['name'], $category);
-                $query->update($data);
-            });
+            $this->actions->execute($request->user(), 'category_edit', array_replace($request->all(), ['entity_id' => $category]));
         });
-    }
-
-    private function ensureCategoryNameAvailable(User $user, string $kind, string $name, ?int $except = null): void
-    {
-        $query = $this->ledger->scope($user, 'categories')->where(['kind' => $kind, 'name' => $name]);
-        if ($except !== null) {
-            $query->where('id', '!=', $except);
-        }
-        if ($query->exists()) {
-            throw ValidationException::withMessages(['name' => 'Kategori ini sudah tersedia.']);
-        }
     }
 
     private function saveManagementForm(string $dialog, string $route, string $status, Closure $save): RedirectResponse
@@ -146,14 +98,9 @@ class FinanceController extends Controller
     {
         $returnUrl = $this->cashEntryReturnUrl($request);
         try {
-            $data = $request->validate([
-                'kind' => 'required|in:income,expense',
-                'description' => 'required|string|max:200',
-                'amount' => self::AMOUNT,
-                'wallet_id' => 'required|integer|min:1',
-                'category_id' => 'required|integer|min:1',
-            ]);
-            $this->ledger->record($request->user(), $data);
+            $this->normalizeAmounts($request, ['amount']);
+            $request->validate(['kind' => 'required|in:income,expense']);
+            $this->actions->execute($request->user(), $request->input('kind'), $request->all());
         } catch (ValidationException $exception) {
             if ($returnUrl !== null) {
                 $exception->errorBag('catat-kas')->redirectTo($returnUrl);
@@ -182,15 +129,8 @@ class FinanceController extends Controller
 
     public function transfer(Request $request)
     {
-        $data = $request->validate([
-            'description' => 'required|string|max:200',
-            'amount' => self::AMOUNT,
-            'fee' => 'nullable|integer|min:0|max:999999999999999',
-            'wallet_id' => 'required|integer|min:1',
-            'target_wallet_id' => 'required|integer|min:1|different:wallet_id',
-        ]);
-        $data['fee'] ??= 0;
-        $this->ledger->transfer($request->user(), $data);
+        $this->normalizeAmounts($request, ['amount', 'fee']);
+        $this->actions->execute($request->user(), 'transfer', $request->all());
 
         return redirect()->route('ledger')->with('status', 'Transfer tersimpan.');
     }
@@ -219,16 +159,25 @@ class FinanceController extends Controller
 
     public function createGoal(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:120', 'target' => self::AMOUNT, 'wallet_id' => 'required|integer|min:1']);
-        $this->ledger->createGoal($request->user(), $data);
+        try {
+            $this->normalizeAmounts($request, ['target']);
+            $this->actions->execute($request->user(), 'goal_create', $request->all());
+        } catch (ValidationException $exception) {
+            throw $exception->errorBag('buat-target');
+        }
 
         return back()->with('status', 'Target tabungan dibuat.');
     }
 
     public function moveGoal(Request $request, int $goal)
     {
-        $data = $request->validate(['direction' => 'required|in:deposit,withdraw', 'amount' => self::AMOUNT, 'wallet_id' => 'required|integer|min:1']);
-        $this->ledger->moveGoal($request->user(), $goal, $data);
+        try {
+            $this->normalizeAmounts($request, ['amount']);
+            $request->validate(['direction' => 'required|in:deposit,withdraw']);
+            $this->actions->execute($request->user(), $request->input('direction'), array_replace($request->all(), ['goal_id' => $goal]));
+        } catch (ValidationException $exception) {
+            throw $exception->errorBag("mutasi-tabungan-$goal");
+        }
 
         return back()->with('status', 'Mutasi tabungan tersimpan.');
     }
@@ -243,16 +192,38 @@ class FinanceController extends Controller
     public function download(Request $request)
     {
         $report = $this->report($request);
-        $household = DB::table('households')->find($request->user()->household_id);
 
-        return Pdf::loadView('report-pdf', compact('report', 'household'))->setPaper('a4', 'landscape')
+        return $this->reports->pdf($request->user(), $report['month'])
             ->download('buku-kas-'.$report['month'].'.pdf');
+    }
+
+    private function normalizeAmounts(Request $request, array $fields): void
+    {
+        $normalized = [];
+        $errors = [];
+        foreach ($fields as $field) {
+            if (! $request->exists($field) || $request->input($field) === null || $request->input($field) === '') {
+                continue;
+            }
+            $digits = Rupiah::digits($request->input($field));
+            if ($digits === null) {
+                $errors[$field] = 'Gunakan nominal rupiah bulat, misalnya 1.000.000, tanpa desimal atau singkatan.';
+            } elseif (strlen($digits) > 15) {
+                $errors[$field] = 'Nominal maksimal Rp 999.999.999.999.999.';
+            } else {
+                $normalized[$field] = $digits;
+            }
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+        $request->merge($normalized);
     }
 
     private function report(Request $request): array
     {
         $data = $request->validate(['bulan' => ['nullable', 'date_format:Y-m', 'regex:/^[1-9]\d{3}-\d{2}$/']]);
 
-        return $this->ledger->report($request->user(), $data['bulan'] ?? now()->format('Y-m'));
+        return $this->reports->data($request->user(), $data['bulan'] ?? null);
     }
 }

@@ -1,3 +1,9 @@
+import { initializeRupiahInputs } from './rupiah';
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
+
+initializeRupiahInputs();
+
 const dialogToOpen = document.querySelector('[data-reopen-dialog]')?.id
     ?? (location.hash === '#tambah-dompet' ? 'tambah-dompet' : null);
 
@@ -44,9 +50,66 @@ if (walletSearch) {
     update();
 }
 
+const confirmedForms = new WeakSet();
 for (const form of document.querySelectorAll('[data-confirm]')) {
     form.addEventListener('submit', (event) => {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+        if (confirmedForms.has(form)) {
+            confirmedForms.delete(form);
+            return;
+        }
+
+        event.preventDefault();
+        Swal.fire({
+            title: 'Konfirmasi tindakan',
+            text: form.dataset.confirm,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, lanjutkan',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusCancel: true,
+        }).then(({ isConfirmed }) => {
+            if (!isConfirmed) return;
+
+            confirmedForms.add(form);
+            form.requestSubmit();
+        });
+    });
+}
+
+const validationSummaries = [...document.querySelectorAll('[data-swal-validation]')];
+if (validationSummaries.length) {
+    const messages = validationSummaries.flatMap((summary) => [...summary.querySelectorAll('li, p')]
+        .map((item) => item.textContent.trim())
+        .filter(Boolean));
+    if (messages.length) {
+        const dialog = document.querySelector('dialog[open]');
+        Swal.fire({
+            title: 'Periksa masukan Anda',
+            text: messages.join('\n'),
+            icon: 'error',
+            confirmButtonText: 'Mengerti',
+            target: dialog ?? document.body,
+        }).then(() => {
+            (dialog?.querySelector('[aria-invalid="true"]:not(:disabled)')
+                ?? document.querySelector('[aria-invalid="true"]:not(:disabled)'))?.focus();
+        });
+    }
+}
+
+const notification = document.querySelector('[data-swal-notification]');
+if (notification) {
+    const isError = notification.dataset.type === 'error';
+    Swal.fire({
+        title: isError ? 'Belum berhasil' : undefined,
+        text: notification.textContent.trim(),
+        icon: isError ? 'error' : 'success',
+        toast: !isError,
+        position: 'top-end',
+        showConfirmButton: isError,
+        confirmButtonText: 'Mengerti',
+        timer: isError ? undefined : 5000,
+        timerProgressBar: !isError,
     });
 }
 
@@ -93,7 +156,7 @@ for (const direction of document.querySelectorAll('[data-goal-direction]')) {
 
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    const button = event.submitter;
+    const button = event.submitter ?? form.querySelector('button[type="submit"], input[type="submit"]');
     if (event.defaultPrevented || form.method !== 'post' || !button) return;
 
     button.disabled = true;

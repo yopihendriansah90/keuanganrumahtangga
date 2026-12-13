@@ -11,8 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->preventRequestForgery(except: ['webhooks/telegram']);
+        $middleware->preventRequestForgery(except: ['webhooks/telegram', 'webhooks/telegram/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['bot_token', 'groq_key']);
     })->create();

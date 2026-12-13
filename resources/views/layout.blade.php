@@ -13,7 +13,8 @@
         @php
             $account = auth()->user();
             $family = \Illuminate\Support\Facades\DB::table('households')->where('id', $account->household_id)->value('name');
-            $linked = \Illuminate\Support\Facades\DB::table('telegram_links')->where('user_id', $account->id)->exists();
+            $familyBot = app(\App\Services\TenantIntegrations::class)->active($account);
+              $linked = $familyBot?->status === 'active' && \Illuminate\Support\Facades\DB::table('telegram_links')->where('user_id', $account->id)->where('telegram_connection_id', $familyBot->id)->exists();
         @endphp
         <aside class="sidebar">
             <a href="{{ route('dashboard') }}" class="brand"><span class="brand-mark"><x-icon name="wallet" /></span><span><strong>Harmoni Kas</strong><small>Keuangan pasangan</small></span></a>
@@ -30,21 +31,26 @@
             </form>
         </aside>
         <header class="topbar">
-            <a href="{{ route('telegram') }}" class="chip {{ $linked ? 'mint' : 'neutral' }}"><x-icon name="bot" :size="15" /> {{ $linked ? 'Telegram terhubung' : 'Hubungkan Telegram' }}</a>
+            <a href="{{ route('telegram') }}" class="chip {{ $linked ? 'mint' : 'neutral' }}"><x-icon name="telegram" :size="15" /> {{ $linked ? 'Telegram terhubung' : 'Hubungkan Telegram' }}</a>
             <span class="header-date"><x-icon name="calendar" :size="16" /> {{ now()->translatedFormat('F Y') }} · WIB</span>
             <a class="button primary top-action" href="{{ route('transactions') }}" @unless(($standaloneCashEntry ?? false) || request()->routeIs('password.form')) data-open-dialog="catat-kas" aria-haspopup="dialog" @endunless><x-icon name="plus" :size="17" /> Catat Transaksi</a>
         </header>
     @endunless
 @endauth
 <main id="main" class="main">
-    @if(session('status')) <div class="notice success" role="status">{{ session('status') }}</div> @endif
-    @if($errors->any())
-        <div class="notice error" role="alert"><strong>Periksa masukan Anda.</strong><ul>
-            @foreach($errors->all() as $error) <li>{{ $error }}</li> @endforeach
-        </ul></div>
+    @if(session('status'))
+        <div hidden data-swal-notification data-type="{{ session('status_type', 'success') }}">{{ session('status') }}</div>
     @endif
+    @foreach($errors->getBags() as $errorBag)
+        @if($errorBag->any())
+            <div hidden data-swal-validation><ul>
+                @foreach($errorBag->all() as $error) <li>{{ $error }}</li> @endforeach
+            </ul></div>
+        @endif
+    @endforeach
     @yield('content')
 </main>
+<footer class="icon-attribution"><small>Ikon oleh <a href="https://fontawesome.com">Font Awesome</a>, berlisensi <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small></footer>
 @auth
     @unless(auth()->user()->must_change_password || ($standaloneCashEntry ?? false) || request()->routeIs('password.form'))
         <x-cash-entry modal />

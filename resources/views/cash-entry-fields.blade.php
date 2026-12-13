@@ -16,7 +16,7 @@
         </select>
         <small class="field-error" id="catat-kas-kind-error">{{ $bag->first('kind') }}</small>
     </label>
-    <x-management-input :bag="$bag" dialog="catat-kas" name="amount" label="Nominal (Rp)" :value="$value('amount')" type="number" min="1" inputmode="numeric" required />
+    <x-rupiah-input :bag="$bag" id="catat-kas-amount" name="amount" label="Nominal" :value="$value('amount')" required />
     <label>Dompet
         <select name="wallet_id" required aria-describedby="catat-kas-wallet-error" @if($bag->has('wallet_id')) aria-invalid="true" @endif>
             <option value="">Pilih dompet</option>

@@ -7,6 +7,7 @@ use App\Http\Middleware\RequirePermanentPassword;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/webhooks/telegram', [TelegramController::class, 'webhook']);
+Route::post('/webhooks/telegram/{publicId}', [TelegramController::class, 'webhook'])->whereUuid('publicId');
 
 Route::middleware('guest')->group(function () {
     Route::view('/masuk', 'auth', ['register' => false])->name('login');
@@ -40,6 +41,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/keluarga', [AccountController::class, 'profile'])->name('profile');
         Route::post('/keluarga/istri', [AccountController::class, 'addWife'])->name('profile.wife');
         Route::get('/telegram', [TelegramController::class, 'settings'])->name('telegram');
+        Route::post('/telegram/bot', [TelegramController::class, 'saveBot'])->middleware('throttle:10,1')->name('telegram.bot.save');
+        Route::delete('/telegram/bot', [TelegramController::class, 'disableBot'])->name('telegram.bot.disable');
+        Route::put('/telegram/ai', [TelegramController::class, 'saveAi'])->name('telegram.ai.save');
+        Route::post('/telegram/ai/uji', [TelegramController::class, 'testAi'])->middleware('throttle:10,1')->name('telegram.ai.test');
         Route::post('/telegram/kode', [TelegramController::class, 'generate'])->name('telegram.generate');
         Route::post('/telegram/putus', [TelegramController::class, 'disconnect'])->name('telegram.disconnect');
     });

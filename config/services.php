@@ -36,9 +36,7 @@ return [
     ],
 
     'telegram' => [
-        'token' => env('TELEGRAM_BOT_TOKEN'),
-        'username' => env('TELEGRAM_BOT_USERNAME'),
-        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        'webhook_base_url' => env('TELEGRAM_WEBHOOK_BASE_URL'),
     ],
 
     'receipt_model' => env('GROQ_MODEL', 'qwen/qwen3.8-27b'),

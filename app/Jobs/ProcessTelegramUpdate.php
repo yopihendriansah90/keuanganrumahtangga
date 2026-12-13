@@ -13,6 +13,10 @@ class ProcessTelegramUpdate implements ShouldBeEncrypted, ShouldQueue
 
     public int $tries = 3;
 
+    public ?int $botConnectionId = null;
+
+    public ?int $botVersion = null;
+
     public function __construct(
         public int $update,
         public string $sender,
@@ -21,7 +25,12 @@ class ProcessTelegramUpdate implements ShouldBeEncrypted, ShouldQueue
         public ?string $file,
         public ?string $action,
         public ?string $callback,
-    ) {}
+        ?int $connection = null,
+        ?int $connectionVersion = null,
+    ) {
+        $this->botConnectionId = $connection;
+        $this->botVersion = $connectionVersion;
+    }
 
     public function handle(TelegramBot $bot): void
     {

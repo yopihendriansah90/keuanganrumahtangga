@@ -166,6 +166,10 @@ spacing:
 
 ## Brand & Style
 
+### Nominal Rupiah (AC-15–AC-17)
+
+Tampilkan label sebagai `Rp 1.000.000`, nol `Rp 0`, dan negatif `−Rp 1.000.000`; gunakan angka tabular tanpa desimal atau singkatan. Input uang memiliki awalan `Rp` tetap di sisi kiri dan nilai teks `1.000.000`, keyboard numerik, serta pemisah titik otomatis saat mengetik. Awalan bukan bagian nilai input. Gunakan label yang menyebut rupiah, petunjuk format, pesan dekat field, dan fokus terlihat. Input minimal 44px tinggi dan teks 16px agar nyaman di ponsel. Pastikan angka panjang dapat dibaca tanpa memperlebar halaman. Semua input uang menggunakan komponen yang sama; edit/paste dan validasi gagal mempertahankan nilai serta posisi kursor yang wajar.
+
 The design system establishes a warm, dependable, and transparent financial atmosphere tailored for young Indonesian couples managing their joint journey. Money discussions in early marriage can trigger vulnerability and anxiety; this UI acts as an emotionally grounding mediator. The tone is calm, collaborative, familial, and organized, balancing modern fintech rigor with domestic warmth.
 
 Drawing inspiration from Contemporary Clean Fintech with Warm Tactile influences, the aesthetic rejects cold corporate banking blue and harsh algorithmic neon. It embraces soft, pillowed card containers, subtle dual-border definition, lush teal anchors representing sustainable domestic growth, and delicate partner-specific color tokens (Suami, Istri, and Bersama) to celebrate shared ownership without friction.

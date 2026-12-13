@@ -41,9 +41,9 @@ class Ledger
         return $this->scope($user, 'wallets')->whereNotIn('id', DB::table('goals')->select('wallet_id'));
     }
 
-    public function createWallet(User $user, array $data): void
+    public function createWallet(User $user, array $data): int
     {
-        $this->locked($user, function () use ($user, $data) {
+        return $this->locked($user, function () use ($user, $data) {
             $opening = (int) ($data['opening'] ?? 0);
             unset($data['opening']);
             if ($data['type'] === 'tunai') {
@@ -58,6 +58,8 @@ class Ledger
             if ($opening) {
                 $this->insert($user, ['kind' => 'opening', 'wallet_id' => $wallet, 'amount' => $opening, 'description' => 'Saldo awal']);
             }
+
+            return $wallet;
         });
     }
 
@@ -102,16 +104,17 @@ class Ledger
         });
     }
 
-    public function createGoal(User $user, array $data): void
+    public function createGoal(User $user, array $data): int
     {
-        $this->locked($user, function () use ($user, $data) {
+        return $this->locked($user, function () use ($user, $data) {
             $wallet = $this->wallet($user, $data['wallet_id']);
             $this->assertUse($user, $wallet);
             $this->assertOrdinary($wallet);
             if ((int) $wallet->balance !== 0) {
                 throw ValidationException::withMessages(['wallet_id' => 'Dompet khusus harus memiliki saldo nol.']);
             }
-            DB::table('goals')->insert($data);
+
+            return DB::table('goals')->insertGetId($data);
         });
     }
 
@@ -132,9 +135,9 @@ class Ledger
         });
     }
 
-    public function reverse(User $user, int $id): void
+    public function reverse(User $user, int $id): int
     {
-        $this->locked($user, function () use ($user, $id) {
+        return $this->locked($user, function () use ($user, $id) {
             $entry = $this->scope($user, 'entries')->where('id', $id)->first() ?? abort(404);
             abort_unless((int) $entry->user_id === (int) $user->id, 403);
             $source = $this->wallet($user, $entry->wallet_id);
@@ -148,7 +151,8 @@ class Ledger
             } else {
                 $this->adjust($source, $entry->kind === 'income' ? -$entry->amount : $entry->amount);
             }
-            $this->insert($user, [
+
+            return $this->insert($user, [
                 'kind' => $entry->kind,
                 'wallet_id' => $entry->wallet_id,
                 'target_wallet_id' => $entry->target_wallet_id,

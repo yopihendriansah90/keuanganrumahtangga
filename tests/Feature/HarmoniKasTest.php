@@ -2,17 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Models\HouseholdIntegration;
+use App\Models\TelegramConnection;
 use App\Models\User;
 use App\Services\DraftExtractor;
 use App\Services\Ledger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class HarmoniKasTest extends TestCase
 {
     use RefreshDatabase;
+
+    private ?TelegramConnection $telegramBot = null;
 
     public function test_accounts_and_first_login_are_scoped_to_the_household(): void
     {
@@ -212,7 +217,7 @@ class HarmoniKasTest extends TestCase
         $target = $this->wallet($user, 'Khusus', 'bersama', 0);
         $category = $this->category($user, 'expense');
         $this->post('/tabungan', ['name' => 'Renovasi', 'target' => 100000000, 'wallet_id' => $target])->assertSessionHasNoErrors();
-        $this->post('/tabungan', ['name' => 'Target lain', 'target' => 1000000, 'wallet_id' => $target])->assertSessionHasErrors('wallet_id');
+        $this->post('/tabungan', ['name' => 'Target lain', 'target' => 1000000, 'wallet_id' => $target])->assertSessionHasErrorsIn('buat-target', 'wallet_id');
         $goal = DB::table('goals')->where('wallet_id', $target)->value('id');
         $url = "/tabungan/{$goal}/mutasi";
         $this->post($url, ['direction' => 'deposit', 'amount' => 2000000, 'wallet_id' => $source])->assertSessionHasNoErrors();
@@ -226,17 +231,18 @@ class HarmoniKasTest extends TestCase
 
     public function test_telegram_pairing_receipt_review_replays_and_unlink(): void
     {
-        config(['services.telegram.token' => 'test', 'services.telegram.webhook_secret' => 'test-secret']);
         Http::preventStrayRequests();
         Http::fake([
             'https://api.telegram.org/bottest/getFile' => Http::response(['ok' => true, 'result' => ['file_path' => 'photos/receipt.jpg']]),
             'https://api.telegram.org/file/bottest/photos/receipt.jpg' => Http::response("\xFF\xD8\xFF"),
             'https://api.telegram.org/bottest/*' => Http::response(['ok' => true]),
         ]);
-        $this->partialMock(DraftExtractor::class)->shouldReceive('extract')->with(null, "\xFF\xD8\xFF")->twice()->andReturn([
+        $this->partialMock(DraftExtractor::class)->shouldReceive('extract')->with(null, "\xFF\xD8\xFF", \Mockery::any())->twice()->andReturn([
             'kind' => 'expense', 'amount' => 95000, 'description' => 'Belanja nota', 'category' => 'Makan',
         ]);
         $user = $this->account('arif');
+        $this->telegramBot = TelegramConnection::create(['household_id' => $user->household_id, 'bot_id' => 100001, 'username' => 'test_bot', 'public_id' => (string) Str::uuid(), 'bot_token' => 'test', 'webhook_secret' => 'test-secret', 'status' => 'active']);
+        HouseholdIntegration::create(['household_id' => $user->household_id, 'telegram_connection_id' => $this->telegramBot->id, 'groq_key' => 'tenant-key']);
         $wallet = $this->wallet($user, 'Kas', 'bersama', 200000);
         $this->category($user, 'expense');
         $this->actingAs($user)->post('/telegram/kode')->assertSessionHas('pair_code');
@@ -260,20 +266,20 @@ class HarmoniKasTest extends TestCase
         $this->assertDatabaseCount('telegram_drafts', 1);
         $this->assertDatabaseCount('entries', 1);
         $draft = DB::table('telegram_drafts')->first();
-        $this->telegramCallback(4, "wallet:{$draft->id}:{$wallet}", 102);
-        $this->telegramCallback(5, "confirm:{$draft->id}", 102);
+        $this->telegramCallback(4, "d:{$draft->id}:1:p:1:{$wallet}", 102);
+        $this->telegramCallback(5, "d:{$draft->id}:".DB::table('telegram_drafts')->where('id', $draft->id)->value('version').':c', 102);
         $this->assertDatabaseCount('entries', 1);
-        $this->telegramCallback(6, "wallet:{$draft->id}:{$wallet}");
+        $this->telegramCallback(6, "d:{$draft->id}:1:p:1:{$wallet}");
         $this->message(7, ['text' => "/koreksi {$draft->id} 90rb Belanja ditinjau"]);
-        $this->telegramCallback(8, "confirm:{$draft->id}");
-        $this->telegramCallback(9, "confirm:{$draft->id}");
+        $this->telegramCallback(8, "d:{$draft->id}:".DB::table('telegram_drafts')->where('id', $draft->id)->value('version').':c');
+        $this->telegramCallback(9, "d:{$draft->id}:".DB::table('telegram_drafts')->where('id', $draft->id)->value('version').':c');
         $this->assertDatabaseHas('entries', ['amount' => 90000, 'description' => 'Belanja ditinjau']);
         $this->assertDatabaseHas('wallets', ['id' => $wallet, 'balance' => 110000]);
         $this->get('/buku-kas')->assertOk()->assertSee('Belanja ditinjau');
         $this->message(10, $photo);
         $second = DB::table('telegram_drafts')->where('update_id', 10)->value('id');
         $this->post('/telegram/putus')->assertSessionHasNoErrors();
-        $this->telegramCallback(11, "confirm:{$second}");
+        $this->telegramCallback(11, "d:{$second}:1:c");
         $this->assertDatabaseCount('telegram_drafts', 0);
         $this->assertDatabaseCount('entries', 2);
     }
@@ -309,6 +315,6 @@ class HarmoniKasTest extends TestCase
 
     private function webhook(int $id, array $fields): void
     {
-        $this->postJson('/webhooks/telegram', ['update_id' => $id] + $fields, ['X-Telegram-Bot-Api-Secret-Token' => 'test-secret'])->assertNoContent();
+        $this->postJson('/webhooks/telegram/'.$this->telegramBot->public_id, ['update_id' => $id] + $fields, ['X-Telegram-Bot-Api-Secret-Token' => 'test-secret'])->assertNoContent();
     }
 }

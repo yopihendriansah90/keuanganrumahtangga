@@ -10,7 +10,7 @@ use function Laravel\Ai\agent;
 
 class DraftExtractor
 {
-    public function extract(?string $message, ?string $photo): array
+    public function extract(?string $message, ?string $photo, string $provider = 'groq'): array
     {
         $instructions = <<<'PROMPT'
 Anda mengekstrak satu draf pencatatan kas rumah tangga dalam Bahasa Indonesia.
@@ -28,7 +28,7 @@ PROMPT;
         $response = agent(instructions: $instructions)->prompt(
             $photo ? 'Ekstrak draf dari foto nota terlampir.' : 'Pesan sumber: '.json_encode($message, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             attachments: $attachments,
-            provider: 'groq',
+            provider: $provider,
             model: config('services.receipt_model'),
             timeout: 35,
         );

@@ -8,8 +8,8 @@
 </div></header>
 <div class="metrics">
     <x-metric label="Saldo Pembuka" :value="$report['opening']" icon="calendar" />
-    <x-metric label="Pemasukan" :value="$report['income']" icon="down" tone="green" />
-    <x-metric label="Pengeluaran" :value="$report['expense']" icon="up" tone="rose" />
+    <x-metric label="Pemasukan" :value="$report['income']" icon="income" tone="green" />
+    <x-metric label="Pengeluaran" :value="$report['expense']" icon="expense" tone="rose" />
     <x-metric label="Saldo Penutup" :value="$report['running']" icon="wallet" />
 </div>
 <p class="info-line"><x-icon name="transfer" :size="17" /> Pokok transfer internal tidak mengubah total kas keluarga. Biaya admin dibebankan sekali pada dompet asal.</p>
