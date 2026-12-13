@@ -100,3 +100,5 @@ Pengujian lokal menggunakan layanan tiruan. Aktivasi riil menunggu URL HTTPS, to
 ## Atribusi
 
 Ikon antarmuka menggunakan Font Awesome Free oleh Fonticons, Inc., berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Font dan kode paket mengikuti lisensi SIL OFL 1.1 dan MIT.
+#   k e u a n g a n r u m a h t a n g g a  
+ 
